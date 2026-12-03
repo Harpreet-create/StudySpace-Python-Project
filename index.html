@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudySphere - Smart Student Dashboard</title>
+  <link rel="icon" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img src="assets/icons/logo.svg" alt="" width="34" height="34"><span>StudySphere</span></div>
+    <nav id="nav">
+      <a href="#dashboard" data-view="dashboard"><i>🏠</i>Dashboard</a>
+      <a href="#planner" data-view="planner"><i>📅</i>Study Planner</a>
+      <a href="#pomodoro" data-view="pomodoro"><i>⏱️</i>Pomodoro Timer</a>
+      <a href="#assignments" data-view="assignments"><i>📌</i>Assignments</a>
+      <a href="#notes" data-view="notes"><i>📝</i>My Notes</a>
+      <a href="#analytics" data-view="analytics"><i>📊</i>Progress Analytics</a>
+      <a href="#subjects" data-view="subjects"><i>📚</i>Subjects</a>
+      <a href="#settings" data-view="settings"><i>⚙️</i>Settings</a>
+    </nav>
+    <div class="side-foot">
+      <div class="avatar" id="sideAvatar">S</div>
+      <div><b id="sideName">Student</b><small>🔥 <span id="sideStreak">0</span> day streak</small></div>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <main>
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <button class="icon-btn" id="themeQuick" title="Switch light/dark mode" aria-label="Switch theme">🌓</button>
+    </header>
+
+    <!-- A. Dashboard -->
+    <section class="view" id="view-dashboard">
+      <div class="card hero">
+        <div>
+          <h2 id="welcome"></h2>
+          <p class="quote" id="quote"></p>
+        </div>
+        <div class="clock"><div id="clock"></div><div id="dateNow"></div></div>
+      </div>
+      <div class="banner" id="reminder" hidden></div>
+      <div class="stats" id="stats"></div>
+      <div class="grid-2">
+        <div class="card"><h3>Today's study goal</h3><div id="goalBox"></div></div>
+        <div class="card"><h3>Upcoming deadlines</h3><ul class="list" id="deadlines"></ul></div>
+      </div>
+      <div class="card"><h3>Weekly productivity summary</h3><p id="weekSummary"></p></div>
+    </section>
+
+    <!-- B. Study Planner -->
+    <section class="view" id="view-planner" hidden>
+      <div class="grid-main">
+        <div class="col">
+          <form class="card form" id="taskForm" novalidate>
+            <h3 id="taskFormTitle">Add study task</h3>
+            <input type="hidden" name="id">
+            <div class="fields">
+              <label>Task<input name="title" maxlength="80" placeholder="e.g. Revise linked lists"></label>
+              <label>Subject<select name="subject" data-subjects></select></label>
+              <label>Date<input type="date" name="date"></label>
+              <label>Priority<select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+            </div>
+            <div class="row"><button class="btn primary" type="submit">Add task</button><button class="btn ghost" type="button" data-cancel hidden>Cancel</button></div>
+          </form>
+          <div class="card">
+            <div class="toolbar">
+              <div class="tabs" id="plannerTabs">
+                <button type="button" data-pv="list" class="active">All tasks</button>
+                <button type="button" data-pv="today">Today</button>
+                <button type="button" data-pv="week">This week</button>
+              </div>
+              <select id="taskFilter" aria-label="Filter tasks"><option value="all">All</option><option value="pending">Pending</option><option value="done">Completed</option></select>
+            </div>
+            <div id="taskView"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cal-head"><button class="mini" data-act="calPrev" aria-label="Previous month">‹</button><h3 id="calTitle"></h3><button class="mini" data-act="calNext" aria-label="Next month">›</button></div>
+          <div id="calendar"></div>
+          <div id="dayPanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. Pomodoro -->
+    <section class="view" id="view-pomodoro" hidden>
+      <div class="grid-2">
+        <div class="card pomo">
+          <div class="tabs" id="modeTabs">
+            <button type="button" data-mode="focus" class="active">Study 25</button>
+            <button type="button" data-mode="short">Short break 5</button>
+            <button type="button" data-mode="long">Long break 15</button>
+          </div>
+          <div class="ring">
+            <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"/><circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90"/></svg>
+            <div class="time" id="timeText">25:00</div>
+          </div>
+          <label class="inline">Studying<select id="pomoSubject" data-subjects></select></label>
+          <div class="row center">
+            <button class="btn primary" id="pStart">Start</button>
+            <button class="btn" id="pPause">Pause</button>
+            <button class="btn ghost" id="pReset">Reset</button>
+          </div>
+          <p class="muted" id="pomoStats"></p>
+        </div>
+        <form class="card form" id="logForm" novalidate>
+          <h3>Log study time manually</h3>
+          <div class="fields">
+            <label>Subject<select name="subject" data-subjects></select></label>
+            <label>Minutes<input type="number" name="mins" min="5" max="600" placeholder="e.g. 45"></label>
+          </div>
+          <button class="btn primary" type="submit">Add to my study hours</button>
+          <p class="muted">Finished focus sessions are logged automatically.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- D. Assignments -->
+    <section class="view" id="view-assignments" hidden>
+      <form class="card form" id="asgForm" novalidate>
+        <h3 id="asgFormTitle">Add assignment</h3>
+        <input type="hidden" name="id">
+        <div class="fields">
+          <label>Title<input name="title" maxlength="80" placeholder="e.g. DBMS lab report"></label>
+          <label>Subject<select name="subject" data-subjects></select></label>
+          <label>Deadline<input type="date" name="due"></label>
+        </div>
+        <div class="row"><button class="btn primary" type="submit">Add assignment</button><button class="btn ghost" type="button" data-cancel hidden>Cancel</button></div>
+      </form>
+      <div class="card">
+        <div class="toolbar">
+          <div class="tabs" id="asgTabs">
+            <button type="button" data-af="all" class="active">All</button>
+            <button type="button" data-af="pending">Pending</button>
+            <button type="button" data-af="overdue">Overdue</button>
+            <button type="button" data-af="done">Completed</button>
+          </div>
+          <div class="counts" id="asgCounts"></div>
+        </div>
+        <ul class="list" id="asgList"></ul>
+      </div>
+    </section>
+
+    <!-- E. Notes -->
+    <section class="view" id="view-notes" hidden>
+      <div class="grid-main">
+        <form class="card form" id="noteForm" novalidate>
+          <h3 id="noteFormTitle">New note</h3>
+          <input type="hidden" name="id">
+          <label>Title<input name="title" maxlength="60" placeholder="Note title"></label>
+          <label>Subject<select name="subject" data-subjects></select></label>
+          <label>Note<textarea name="body" rows="7" placeholder="Write your study notes here..."></textarea></label>
+          <div class="row"><button class="btn primary" type="submit">Save note</button><button class="btn ghost" type="button" data-cancel hidden>Cancel</button></div>
+        </form>
+        <div class="col">
+          <div class="card toolbar">
+            <input type="search" id="noteSearch" placeholder="Search notes by keyword..." aria-label="Search notes">
+            <select id="noteSubject" data-subjects data-all aria-label="Filter by subject"></select>
+          </div>
+          <div class="notes" id="noteList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Analytics -->
+    <section class="view" id="view-analytics" hidden>
+      <div class="grid-2">
+        <div class="card"><h3>Weekly study hours</h3><div class="chart-box"><canvas id="weeklyChart"></canvas></div></div>
+        <div class="card"><h3>Completed vs pending tasks</h3><div class="chart-box"><canvas id="taskChart"></canvas></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Daily productivity</h3><div class="chart-box"><canvas id="prodChart"></canvas></div></div>
+        <div class="card"><h3>Study goal completion</h3><div id="goalBars"></div></div>
+      </div>
+    </section>
+
+    <!-- G. Subjects -->
+    <section class="view" id="view-subjects" hidden>
+      <form class="card form" id="subForm" novalidate>
+        <h3>Add subject</h3>
+        <div class="fields">
+          <label>Subject name<input name="name" maxlength="40" placeholder="e.g. Operating Systems"></label>
+          <label>Weekly goal (hours)<input type="number" name="goal" min="1" max="40" value="5"></label>
+        </div>
+        <button class="btn primary" type="submit">Add subject</button>
+      </form>
+      <div class="cards-grid" id="subList"></div>
+    </section>
+
+    <!-- H. Settings -->
+    <section class="view" id="view-settings" hidden>
+      <form class="card form" id="profileForm" novalidate>
+        <h3>Student profile</h3>
+        <div class="profile"><div class="avatar big" id="setAvatar">S</div><div class="grow">
+          <label>Your name<input name="name" maxlength="30"></label>
+          <label>Daily study target (hours)<input type="number" name="dailyGoal" min="0.5" max="16" step="0.5"></label>
+        </div></div>
+        <button class="btn primary" type="submit">Save profile</button>
+      </form>
+      <div class="card">
+        <h3>Appearance</h3>
+        <div class="row"><button class="btn" id="setLight">☀️ Light mode</button><button class="btn" id="setDark">🌙 Dark mode</button></div>
+      </div>
+      <div class="card">
+        <h3>Reset dashboard data</h3>
+        <p class="muted">Deletes everything you saved and restores the sample student data.</p>
+        <button class="btn danger" id="resetBtn">Reset all data</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
